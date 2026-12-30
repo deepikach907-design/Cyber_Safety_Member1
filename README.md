@@ -16,14 +16,10 @@ User accounts, the admin account, quiz attempts, and feedback are saved in `quiz
 
 This app needs a persistent disk for SQLite. Render's free web services do not include persistent disks, so choose a paid web service plan if you want submissions to remain saved across restarts and deployments.
 
-1. Create a GitHub repository and publish this project folder. Keep the repository private. `.gitignore` excludes the local SQLite database files.
-2. In Render, choose **New → Web Service**, connect GitHub, and select the repository.
-3. Set **Build Command** to `npm install` and **Start Command** to `npm start`.
-4. Add a persistent disk with mount path `/var/data`.
-5. Add these environment variables in the Render service settings:
-   - `DB_PATH` = `/var/data/quiz-results.db`
-   - `PUBLIC_DEPLOYMENT` = `true`
-   - `ADMIN_SETUP_KEY` = a long, private one-time setup key you choose
-6. Deploy. Open the Render URL, go to **Admin Login**, and create the first admin. Enter the same setup key in the one-time setup field. After setup, the admin login uses the account email and password.
+1. Publish this project folder to a private GitHub repository. `.gitignore` excludes the local SQLite database files.
+2. In Render, choose **New → Blueprint** and select the repository containing `render.yaml`.
+3. Review the service configuration. It sets `npm install`, `npm start`, a 1 GB disk mounted at `/var/data`, and the required environment variables. The `starter` service plan is paid.
+4. Create the Blueprint. Render generates `ADMIN_SETUP_KEY`; reveal its value in the service's **Environment** settings.
+5. Open the Render service URL, go to **Admin Login**, and create the first admin using the generated setup key. After setup, sign in with the admin account email and password.
 
 The hosted service starts with a new database. Data in the local `quiz-results.db` stays on your computer and is not pushed to GitHub.

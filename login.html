@@ -52,6 +52,12 @@
 <script>
 const statusEl = document.getElementById("status");
 const createPrompt = document.getElementById("createPrompt");
+async function readApiJson(response) {
+    if (!(response.headers.get("content-type") || "").includes("application/json")) {
+        throw new Error("Login service is unavailable on GitHub Pages. The Node server must be deployed before users can sign in.");
+    }
+    return response.json();
+}
 async function submitAuth(event, endpoint, payload) {
     event.preventDefault();
     statusEl.className = "";
@@ -62,7 +68,7 @@ async function submitAuth(event, endpoint, payload) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
-        const data = await response.json();
+        const data = await readApiJson(response);
         if (!response.ok) {
             if (endpoint === "/api/login" && response.status === 401) createPrompt.hidden = true;
             throw new Error(data.error || "Wrong email or password. Please try again.");

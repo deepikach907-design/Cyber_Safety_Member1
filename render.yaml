@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: cyber-safety-member1
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    disk:
+      name: cyber-safety-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /var/data/quiz-results.db
+      - key: PUBLIC_DEPLOYMENT
+        value: "true"
+      - key: ADMIN_SETUP_KEY
+        generateValue: true
