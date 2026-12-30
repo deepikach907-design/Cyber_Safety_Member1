@@ -1,0 +1,12 @@
+{
+  "name": "cyber-safety-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cyber safety quiz website with SQLite result storage",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}

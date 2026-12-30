@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact and Feedback</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="frauds.html">Online Frauds</a>
+    <a href="safety-tips.html">Safety Tips</a>
+    <a href="report.html">Report Cyber Fraud</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html">User Login</a>
+    <a href="admin-login.html">Admin Login</a>
+</nav>
+
+<main id="main-content" class="container">
+
+    <h1>Contact Us</h1>
+
+    <p>We are here to help you!</p>
+
+    <h2>Send Your Feedback</h2>
+
+    <p>Use the same user account you use for the quiz. Sign in once, then you can submit both your quiz and feedback.</p>
+    <p id="accountStatus" role="status" aria-live="polite">Checking your sign-in…</p>
+    <form id="feedbackForm" class="contact-form">
+        <label for="feedback">Your feedback</label>
+        <textarea id="feedback" name="feedback" rows="5" maxlength="1000" required></textarea>
+
+        <button id="submitFeedback" type="submit" disabled>Submit Feedback</button>
+    </form>
+
+    <p id="response" role="status" aria-live="polite"></p>
+
+</main>
+
+<script>
+const accountStatus = document.getElementById("accountStatus");
+const feedbackButton = document.getElementById("submitFeedback");
+fetch("/api/session").then(response => response.json()).then(data => {
+    if (data.user && data.user.role === "user") {
+        accountStatus.textContent = `Signed in as ${data.user.name}. You can submit feedback with this account.`;
+        feedbackButton.disabled = false;
+    } else {
+        accountStatus.innerHTML = 'Please <a href="login.html">sign in or create a user account</a> before sending feedback.';
+    }
+}).catch(() => { accountStatus.textContent = "Could not check your sign-in. Refresh this page and try again."; });
+
+document.getElementById("feedbackForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const output = document.getElementById("response");
+    output.textContent = "Saving feedback…";
+    try {
+        const response = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: document.getElementById("feedback").value }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        output.textContent = "Thank you. Your feedback was saved for the administrator.";
+        document.getElementById("feedbackForm").reset();
+    } catch (error) {
+        output.textContent = error.message || "Could not connect to the server.";
+        if (output.textContent.includes("sign in")) output.innerHTML += ' <a href="login.html">Sign in here</a>.';
+    }
+});
+</script>
+
+</body>
+</html>

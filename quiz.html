@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Safety Quiz</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #174a8b;
+        }
+        .quiz-question {
+            background: #f4f7fc;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+        .quiz-question fieldset {
+            border: 0;
+            padding: 0;
+            margin: 0;
+        }
+        .quiz-question legend {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .quiz-question label {
+            display: block;
+            margin: 8px 0;
+        }
+        #result {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .feedback {
+            color: #174a8b;
+            margin-top: 8px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav aria-label="Main navigation">
+    <a href="index.html">Home</a>
+    <a href="frauds.html">Online Frauds</a>
+    <a href="safety-tips.html">Safety Tips</a>
+    <a href="report.html">Report Cyber Fraud</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="contact.html">Contact</a>
+    <a href="login.html">User Login</a>
+    <a href="admin-login.html">Admin Login</a>
+</nav>
+
+<main id="main-content" class="container">
+
+<h1>Cyber Safety Quiz</h1>
+<p>Test your knowledge about online scams and digital safety!</p>
+
+<p id="accountStatus" role="status" aria-live="polite">Checking your sign-in…</p>
+
+<form id="quizForm"></form>
+
+<button id="submitQuiz" type="button" onclick="checkAnswers()">Submit Quiz</button>
+<button type="button" onclick="location.reload()">Try Again</button>
+
+<div id="result" role="status" aria-live="polite"></div>
+
+</main>
+
+<script>
+const questions = [
+{
+q: "1. What is phishing?",
+o: ["Online shopping", "Fake messages to steal information", "Playing games", "Sending photos"],
+a: 1,
+e: "Phishing uses fake messages or websites to steal personal information."
+},
+{
+q: "2. Should you share your OTP with anyone?",
+o: ["Yes", "Only friends", "No", "Only strangers"],
+a: 2,
+e: "Never share your OTP with anyone."
+},
+{
+q: "3. What should you do with a suspicious link?",
+o: ["Click it", "Forward it", "Ignore or verify it safely", "Enter your password"],
+a: 2,
+e: "Avoid suspicious links and verify the sender independently."
+},
+{
+q: "4. Which is a strong password?",
+o: ["123456", "password", "Your name", "A long, unique password"],
+a: 3,
+e: "Use a long and unique password that is difficult to guess."
+},
+{
+q: "5. What is cyberbullying?",
+o: ["Online learning", "Harassing someone online", "Online shopping", "Watching videos"],
+a: 1,
+e: "Cyberbullying means using digital platforms to harass or threaten someone."
+},
+{
+q: "6. What should you do if you receive a fake bank call?",
+o: ["Share your PIN", "Share your OTP", "End the call and contact your bank officially", "Send money"],
+a: 2,
+e: "Contact your bank using its official contact details."
+},
+{
+q: "7. What does UPI PIN protect?",
+o: ["Your phone wallpaper", "Your UPI transactions", "Your photos", "Your contacts"],
+a: 1,
+e: "A UPI PIN is used to authorize UPI payments."
+},
+{
+q: "8. Is public Wi-Fi always safe for banking?",
+o: ["Yes", "No", "Only at night", "Always safe with any password"],
+a: 1,
+e: "Avoid sensitive transactions on untrusted public Wi-Fi."
+},
+{
+q: "9. What should you do before downloading an app?",
+o: ["Check its source and permissions", "Download any app", "Share your OTP", "Ignore its details"],
+a: 0,
+e: "Use trusted app stores and check permissions and reviews."
+},
+{
+q: "10. What is identity theft?",
+o: ["Creating an account", "Using another person's personal information without permission", "Changing a password", "Sending an email"],
+a: 1,
+e: "Identity theft involves misuse of another person's personal information."
+},
+{
+q: "11. What should you do if you notice an unknown bank transaction?",
+o: ["Ignore it", "Wait for a month", "Contact your bank immediately", "Share your PIN"],
+a: 2,
+e: "Contact your bank immediately and report the transaction."
+},
+{
+q: "12. Why should you enable two-factor authentication?",
+o: ["To add extra account security", "To increase screen brightness", "To delete messages", "To make internet faster"],
+a: 0,
+e: "Two-factor authentication adds another layer of account protection."
+},
+{
+q: "13. What is a fake job scam?",
+o: ["A genuine interview", "A scam offering fake jobs to trick people", "A college exam", "A training class"],
+a: 1,
+e: "Fake job scams may ask for money or personal information."
+},
+{
+q: "14. What should you do if someone asks for your ATM PIN?",
+o: ["Tell them", "Send it by message", "Never share it", "Write it in a public place"],
+a: 2,
+e: "Never share your ATM PIN with anyone."
+},
+{
+q: "15. Where should you report online financial cyber fraud in India?",
+o: ["A gaming website", "Official cybercrime reporting portal or helpline 1930", "Social media comments", "A shopping website"],
+a: 1,
+e: "Use the official cybercrime reporting portal or call 1930 for financial cyber fraud."
+}
+];
+
+const form = document.getElementById("quizForm");
+
+fetch("/api/session").then(response => response.json()).then(data => {
+    const status = document.getElementById("accountStatus");
+    if (data.user && data.user.role === "user") status.textContent = `Signed in as ${data.user.name}. Your result will be saved to your account.`;
+    else { status.innerHTML = 'Please <a href="login.html">sign in or create a user account</a> before taking the quiz.'; document.getElementById("submitQuiz").disabled = true; }
+}).catch(() => { document.getElementById("accountStatus").textContent = "Could not check sign-in. Please refresh this page."; });
+
+questions.forEach((item, index) => {
+    const question = document.createElement("div");
+    question.className = "quiz-question";
+
+    const fieldset = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = item.q;
+    fieldset.appendChild(legend);
+
+    item.o.forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${index}`;
+        input.value = String(optionIndex);
+        label.append(input, ` ${option}`);
+        fieldset.appendChild(label);
+    });
+
+    const feedback = document.createElement("p");
+    feedback.className = "feedback";
+    feedback.id = `feedback${index}`;
+    feedback.setAttribute("aria-live", "polite");
+
+    question.append(fieldset, feedback);
+    form.appendChild(question);
+});
+
+async function checkAnswers() {
+    const result = document.getElementById("result");
+    const submitButton = document.getElementById("submitQuiz");
+
+    const answers = questions.map((item, index) => {
+        const selected = document.querySelector(`input[name="q${index}"]:checked`);
+        return selected ? Number(selected.value) : -1;
+    });
+    if (answers.includes(-1)) {
+        result.textContent = "Please answer every question before submitting.";
+        return;
+    }
+
+    submitButton.disabled = true;
+    result.textContent = "Saving your result…";
+    try {
+        const response = await fetch("/api/attempts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not save the result.");
+
+        questions.forEach((item, index) => {
+            const feedback = document.getElementById("feedback" + index);
+            feedback.textContent = answers[index] === item.a
+                ? "Correct! " + item.e
+                : "Not quite. Correct answer: " + item.o[item.a] + ". " + item.e;
+        });
+        result.textContent = `Your score is ${data.score} / ${data.total}. Your attempt was saved.`;
+    } catch (error) {
+        result.textContent = error.message || "Could not reach the server. Please try again.";
+        if (result.textContent.includes("sign in")) result.innerHTML += ' <a href="login.html">Sign in</a>.';
+        submitButton.disabled = false;
+    }
+}
+</script>
+
+</body>
+</html>

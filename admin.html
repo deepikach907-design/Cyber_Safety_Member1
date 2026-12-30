@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Admin Dashboard | Cyber Safety</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><button id="refresh" type="button">Refresh submissions</button><button id="logout" type="button">Sign out</button></nav>
+<main id="main-content" class="container">
+<h1>Admin dashboard</h1><p id="status" role="status" aria-live="polite">Loading saved submissions...</p>
+<h2>Quiz attempts</h2><div class="table-wrap"><table><thead><tr><th>Participant</th><th>Email</th><th>Score</th><th>Completed</th></tr></thead><tbody id="attemptRows"></tbody></table></div>
+<h2>Feedback</h2><div id="feedbackList"></div>
+</main>
+<script>
+const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+async function loadData() {
+    const status = document.getElementById("status");
+    status.textContent = "Loading saved submissions...";
+    try {
+        const response = await fetch("/api/admin/data", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        document.getElementById("attemptRows").innerHTML = data.attempts.length
+            ? data.attempts.map(item => `<tr><td>${esc(item.name)}</td><td>${esc(item.email || "Legacy attempt")}</td><td>${esc(item.score)} / ${esc(item.total)}</td><td>${esc(item.completedAt)}</td></tr>`).join("")
+            : "<tr><td colspan=4>No quiz attempts yet.</td></tr>";
+        document.getElementById("feedbackList").innerHTML = data.feedback.length
+            ? data.feedback.map(item => `<article class="feedback-card"><strong>${esc(item.name)}</strong> · ${esc(item.email)}<small>${esc(item.submittedAt)}</small><p>${esc(item.message)}</p></article>`).join("")
+            : "<p>No feedback submitted yet. Ask users to sign in and send feedback from the Contact page.</p>";
+        status.textContent = `Loaded ${data.attempts.length} quiz attempts and ${data.feedback.length} feedback messages.`;
+    } catch (error) {
+        status.textContent = error.message || "Could not load dashboard.";
+        if (status.textContent.includes("sign-in")) location.href = "admin-login.html";
+    }
+}
+document.getElementById("refresh").addEventListener("click", loadData);
+document.getElementById("logout").addEventListener("click", async () => { await fetch("/api/logout", { method: "POST" }); location.href = "admin-login.html"; });
+loadData();
+</script>
+</body></html>
